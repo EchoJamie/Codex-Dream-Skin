@@ -240,8 +240,9 @@ try {
   ]);
   for (const loaded of [loadedMac, loadedWindows]) {
     assert.equal(loaded.theme.name, longName);
-    for (const key of ["brandSubtitle", "tagline", "projectPrefix", "projectLabel", "statusText", "quote"]) {
-      assert.equal(loaded.theme[key], longCopy, `${key} must retain 120 Unicode code points`);
+    assert.equal(loaded.theme.tagline, longCopy, "tagline must retain 120 Unicode code points");
+    for (const key of ["brandSubtitle", "projectPrefix", "projectLabel", "statusText", "quote"]) {
+      assert.equal(Object.hasOwn(loaded.theme, key), false, `${key} must not be forwarded to the renderer`);
     }
     assert.deepEqual(loaded.theme.colors, boundaryColors);
     assert.equal(Object.hasOwn(loaded.theme, "promoTitle"), false);

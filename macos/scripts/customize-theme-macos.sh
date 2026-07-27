@@ -48,7 +48,6 @@ else
       || fail "Theme setup was cancelled."
   fi
   if [ -z "$TAGLINE" ]; then TAGLINE="把喜欢的画面变成可交互的 Codex 工作台。"; fi
-  if [ -z "$QUOTE" ]; then QUOTE="MAKE SOMETHING WONDERFUL"; fi
 
   /bin/mkdir -p "$THEME_DIR"
   /bin/chmod 700 "$THEME_DIR"
@@ -65,10 +64,18 @@ else
   /bin/mv -f "$temporary" "$prepared"
   /bin/chmod 600 "$prepared"
 
-  "$NODE" "$SCRIPT_DIR/write-theme.mjs" custom \
-    --output-dir "$THEME_DIR" --image "$image_name" \
-    --name "$THEME_NAME" --tagline "$TAGLINE" --quote "$QUOTE" \
-    --accent "$ACCENT" --secondary "$SECONDARY" --highlight "$HIGHLIGHT"
+  theme_args=(
+    custom
+    --output-dir "$THEME_DIR"
+    --image "$image_name"
+    --name "$THEME_NAME"
+    --tagline "$TAGLINE"
+    --accent "$ACCENT"
+    --secondary "$SECONDARY"
+    --highlight "$HIGHLIGHT"
+  )
+  [ -n "$QUOTE" ] && theme_args+=(--quote "$QUOTE")
+  "$NODE" "$SCRIPT_DIR/write-theme.mjs" "${theme_args[@]}"
   /usr/bin/find "$THEME_DIR" -maxdepth 1 -type f -name 'background-*' ! -name "$image_name" -delete
   trap - EXIT
 fi

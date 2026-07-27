@@ -136,8 +136,8 @@ test("payload substitution preserves $ constructs in theme display text", async 
       name,
       `${label}: the renderer must observe the exact theme name`,
     );
-    assert.equal(captured.themeConfig.statusText, name, `${label}: statusText must be verbatim`);
-    assert.equal(captured.themeConfig.quote, name, `${label}: quote must be verbatim`);
+    assert.equal(Object.hasOwn(captured.themeConfig, "statusText"), false, `${label}: statusText must not reach renderer`);
+    assert.equal(Object.hasOwn(captured.themeConfig, "quote"), false, `${label}: quote must not reach renderer`);
     assert.equal(captured.themeConfig.id, theme.id, `${label}: theme id must be verbatim`);
     assert.equal(
       typeof captured.cssText === "string" && captured.cssText.length > 0,

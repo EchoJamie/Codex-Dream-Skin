@@ -52,10 +52,10 @@ preset-<slug>/
 | --- | --- |
 | `name` | 首页标题上方的主题名眉标（强调色小字） |
 | `tagline` | 首页标题下方一行副标语 |
-| `quote` | 首页右下角手写体口号（斜排，随强调色） |
-| `brandSubtitle` / `statusText` | 皮肤 chrome 的品牌角标与状态文案（部分布局下隐藏） |
-| `projectPrefix` / `projectLabel` | 「选择项目」按钮的前缀与占位文案 |
 | `promoTitle` / `promoSub` / `promoUrl` | 分享/宣传场景使用，可选 |
+
+`quote`、`brandSubtitle`、`statusText`、`projectPrefix` 和 `projectLabel`
+是历史主题包兼容字段；当前 renderer 不再把它们画到 Codex 窗口中。
 
 ### colors 调色板（键 → 界面用途）
 

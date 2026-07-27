@@ -753,10 +753,13 @@ fi
 PAYLOAD_JSON="$("$NODE" "$ROOT/scripts/injector.mjs" --check-payload --theme-dir "$TMP/theme")"
 "$NODE" -e '
   const theme = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-  if (theme.appearance !== "auto") process.exit(1);
-  if (theme.art?.safeArea !== "auto" || theme.art?.taskMode !== "auto") process.exit(1);
-  if (Object.hasOwn(theme.art, "focusX") || Object.hasOwn(theme.art, "focusY")) process.exit(1);
-' "$TMP/theme/theme.json"
+	  if (theme.appearance !== "auto") process.exit(1);
+	  if (theme.art?.safeArea !== "auto" || theme.art?.taskMode !== "auto") process.exit(1);
+	  if (Object.hasOwn(theme.art, "focusX") || Object.hasOwn(theme.art, "focusY")) process.exit(1);
+	  for (const key of ["brandSubtitle", "projectPrefix", "projectLabel", "statusText", "quote"]) {
+	    if (Object.hasOwn(theme, key)) process.exit(1);
+	  }
+	' "$TMP/theme/theme.json"
 "$NODE" -e '
   const value = JSON.parse(process.argv[1]);
   if (!value.pass || value.themeName !== "测试主题" || value.imageBytes < 1) process.exit(1);

@@ -258,9 +258,14 @@ export async function runRendererRuntimeTest(assetRoot) {
   assert.match(css, /main\.main-surface:has\(\[role="main"\]\)/);
   assert.match(css, /main\.main-surface:not\(:has\(\[role="main"\]\)\)/);
   assert.doesNotMatch(css, /:has\([^()]*:has\(/);
-  assert.match(css, /content:\s*var\(--dream-skin-name[\s\S]{0,180}var\(--dream-skin-brand-subtitle/);
-  assert.match(css, /content:\s*var\(--dream-skin-status/);
-  assert.match(css, /content:\s*var\(--dream-skin-quote/);
+  assert.doesNotMatch(css, /content:\s*var\(--dream-skin-name[\s\S]{0,180}var\(--dream-skin-brand-subtitle/,
+    "Task header must not draw Dream Skin badges over native Codex controls.");
+  assert.doesNotMatch(css, /content:\s*var\(--dream-skin-status/,
+    "Task header must not draw status badges over native Codex controls.");
+  assert.doesNotMatch(css, /content:\s*var\(--dream-skin-quote/,
+    "Home route must not draw the legacy handwritten quote.");
+  assert.doesNotMatch(css, /content:\s*var\(--dream-skin-project-(?:prefix|label)/,
+    "Home project/status row must not draw legacy project copy.");
   assert.match(css, /--ds-task-full-veil/);
   assert.match(css, /data-dream-task-mode="full"/);
   assert.match(css, /background-image:\s*var\(--ds-task-full-veil\),\s*var\(--dream-skin-art\)/);
@@ -281,8 +286,11 @@ export async function runRendererRuntimeTest(assetRoot) {
   assert.equal(home.document.adoptedStyleSheets.length, 1);
   assert.equal(state.scope.baseState, "home");
   assert.equal(state.scope.level, "L1");
-  assert.equal(home.rootStyle.values.get("--dream-skin-brand-subtitle"), '"CODEX DREAM SKIN"');
-  assert.equal(home.rootStyle.values.get("--dream-skin-status"), '"DREAM SKIN ONLINE"');
+  assert.equal(home.rootStyle.values.has("--dream-skin-brand-subtitle"), false);
+  assert.equal(home.rootStyle.values.has("--dream-skin-status"), false);
+  assert.equal(home.rootStyle.values.has("--dream-skin-quote"), false);
+  assert.equal(home.rootStyle.values.has("--dream-skin-project-prefix"), false);
+  assert.equal(home.rootStyle.values.has("--dream-skin-project-label"), false);
   assert.equal(home.rootStyle.values.get("--ds-theme-surface-radius"), "12px");
   assert.equal(home.rootStyle.values.get("--ds-theme-surface-opacity"), "1");
   assert.equal(home.rootStyle.values.get("--ds-theme-surface-blur"), "0px");

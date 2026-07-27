@@ -129,26 +129,32 @@ test("theme names containing $ substitution patterns cannot corrupt the payload"
   }
 });
 
-test("$ patterns in every user-visible theme string survive the build", async () => {
+test("$ patterns in every renderer-visible theme string survive the build", async () => {
   // theme.name is the shortest path to the bug, but the whole theme object goes
   // through the same single substitution, so every field shares the hazard.
   // No leading/trailing whitespace here: normalizeThemeText trims, which would
   // make the round-trip assertions compare against the wrong expectation.
   const fields = {
     name: "name $`",
-    brandSubtitle: "brand $&",
     tagline: "tagline $$",
+  };
+  const legacyFields = {
+    brandSubtitle: "brand $&",
     projectPrefix: "prefix $'",
     projectLabel: "label $1",
     statusText: "status $<x>",
     quote: "quote $` $& $$ $'",
   };
-  const loaded = await buildWith(fields);
+  const loaded = await buildWith({ ...fields, ...legacyFields });
   assertIntactPayload(loaded.payload, "all-fields");
   const emitted = extractThemeArgument(loaded.payload);
   for (const [key, value] of Object.entries(fields)) {
     assert.equal(loaded.theme[key], value, `loadTheme mangled ${key}.`);
     assert.equal(emitted[key], value, `The payload mangled ${key}.`);
+  }
+  for (const key of Object.keys(legacyFields)) {
+    assert.equal(Object.hasOwn(loaded.theme, key), false, `loadTheme must omit legacy ${key}.`);
+    assert.equal(Object.hasOwn(emitted, key), false, `The payload must omit legacy ${key}.`);
   }
 });
 

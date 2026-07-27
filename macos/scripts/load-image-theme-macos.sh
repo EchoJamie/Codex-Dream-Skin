@@ -105,11 +105,10 @@ PREPARED_BYTES="$(/usr/bin/stat -f '%z' "$temporary")"
 theme_args=(
   custom
   --output-dir "$THEME_DIR"
-  --image "$image_name"
-  --name "$THEME_NAME"
-  --tagline "Make something wonderful."
-  --quote "MAKE SOMETHING WONDERFUL"
-  --appearance "$APPEARANCE"
+	  --image "$image_name"
+	  --name "$THEME_NAME"
+	  --tagline "Make something wonderful."
+	  --appearance "$APPEARANCE"
   --safe-area "$SAFE_AREA"
   --task-mode "$TASK_MODE"
 )

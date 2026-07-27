@@ -1,6 +1,41 @@
 # Task Progress
 
-Updated: 2026-07-25 08:31 HKT (Asia/Hong_Kong)
+Updated: 2026-07-27 21:20 CST (Asia/Shanghai)
+
+## Remove In-Renderer Dream Skin Badges And Legacy Project Copy (2026-07-27)
+
+- [complete] Changed `origin` to `git@github.com:EchoJamie/Codex-Dream-Skin.git`
+  and created branch `codex/remove-dreamskin-overlays` from the current
+  workspace `main`.
+- [complete] Removed visible `MAKE SOMETHING WONDERFUL`, task-header Dream
+  Skin badges, and legacy `projectPrefix` / `projectLabel` project-copy
+  rendering. Preserve Codex's native home project/status row and composer
+  geometry instead of merging them into one equal-width surface.
+- [complete] Updated synchronized macOS/Windows runtime assets, built-in theme
+  metadata, custom-theme generation, injector payload behavior, and focused
+  regression tests. Legacy `brandSubtitle`, `statusText`, `quote`,
+  `projectPrefix`, and `projectLabel` remain accepted and validated for old
+  packs but are no longer forwarded to the renderer.
+- [verified] Red/green regression path: `node macos/tests/renderer-inject.test.mjs`
+  failed on the old Dream Skin badge assertion, then passed after the fix. Also
+  passed `node macos/tests/renderer-inject.test.mjs`, `node
+  windows/tests/renderer-inject.test.mjs`, `node tools/sync-runtime-assets.mjs
+  --check`, both payload-template integrity tests, `node
+  macos/tests/theme-package-validator.test.mjs`, JS/Bash syntax checks, and
+  `CODEX_DREAM_SKIN_SKIP_SIGNED_RUNTIME_TESTS=1 CODEX_DREAM_SKIN_SKIP_DOCTOR=1
+  ./tests/run-tests.sh` from `macos/`. An earlier macOS run used the wrong
+  script path and then the wrong Doctor skip variable; those command issues were
+  corrected. Existing `.gitignore` changes predate this task and remain
+  untouched.
+- [complete] Built local macOS DMG with `./scripts/build-dmg.sh --skip-tests`
+  from `macos/` after updating the public preset metadata hash assertion for
+  the reviewed `theme.json` content. The script built a universal
+  `x86_64 arm64` app, ad-hoc signed it, created and mounted the DMG, verified
+  the bundle, app version, URL scheme, engine version, icon, public preset
+  inclusion, rights-restricted preset exclusion, runtime scripts, and
+  architectures. Artifact:
+  `macos/release/CodexDreamSkin-v1.5.6.dmg`, SHA-256
+  `3f44c4a725b0ca1698c7ed02d52826da3b8ada16a90cb2f93f05ecc9ddc6f5ff`.
 
 ## v1.5.1 Version Release (2026-07-25 08:28 HKT)
 
