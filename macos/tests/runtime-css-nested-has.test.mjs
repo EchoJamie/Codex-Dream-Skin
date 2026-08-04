@@ -16,6 +16,16 @@ const files = [
   "windows/assets/dream-skin.css",
 ];
 
+const homeSuggestionHidingSection = (css) => {
+  const startMarker = "/* Home suggestions are intentionally hidden. */";
+  const endMarker = "/* End hidden home suggestions. */";
+  const start = css.indexOf(startMarker);
+  const end = css.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(start, -1, "Home suggestion hiding start marker is missing");
+  assert.notEqual(end, -1, "Home suggestion hiding end marker is missing");
+  return css.slice(start, end + endMarker.length).replace(/\s+/g, " ");
+};
+
 const findNestedHas = (css) => {
   const findings = [];
   for (let index = css.indexOf(":has("); index !== -1; index = css.indexOf(":has(", index + 1)) {
@@ -58,5 +68,20 @@ for (const file of files) {
       "Full task mode must override native dark-shell Markdown foreground (#309).");
     assert.match(css, lightShadowRule,
       "Full task mode must retain the light-shell Markdown contrast shadow (#309).");
+  });
+
+  test(`home suggestions are hidden without retaining card styling in ${file}`, () => {
+    const css = readFileSync(join(root, file), "utf8");
+    const section = homeSuggestionHidingSection(css);
+    const selector = file.startsWith("runtime/")
+      ? 'html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_HOME_SUGGESTIONS__'
+      : 'html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\\/home-suggestions';
+    assert.ok(section.includes(`${selector} { display: none !important; }`),
+      "The complete home suggestion container must leave layout while Dream Skin is active.");
+    const staleButtonRule = file.startsWith("runtime/")
+      ? /__DREAM_SELECTOR_HOME_SUGGESTIONS__\s+button/
+      : /\.group\\\/home-suggestions\s+button/;
+    assert.doesNotMatch(css, staleButtonRule,
+      "Hidden home suggestions must not retain obsolete card presentation rules.");
   });
 }
