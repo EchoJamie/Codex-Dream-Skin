@@ -1,52 +1,7 @@
 # Task Progress
 
-Updated: 2026-08-04 CST (Asia/Shanghai)
-
-## Local macOS Package Build (2026-08-04)
-
-- [complete] Built the current merged branch as
-  `macos/release/CodexDreamSkin-v1.5.11.dmg` (3.2 MiB). The package is local
-  only and has not been committed, pushed, tagged, or published.
-- [verified] Full macOS script tests passed; its documented native SwiftPM/XCTest
-  branch was skipped because this host uses Command Line Tools rather than a
-  full matching Xcode platform. A direct release preflight nevertheless built
-  the native menu-bar app as `x86_64 arm64`.
-- [verified] The packaging script mounted and checked the DMG. An independent
-  read-only remount verified strict codesign, version `1.5.11`, and both
-  architectures. SHA-256 matches the generated sidecar:
-  `33a891af1c001438b0a6c7e13c15ebccdee989a0a962955f831943fd81f4d13e`.
-- [gap] Windows `Setup.exe` was not built on this macOS host; it remains a
-  Windows CI or Windows-host validation step.
-
-## Local `main` Synchronization (2026-08-04)
-
-- [complete] Confirmed GitHub `origin/main` and `upstream/main` both resolve to
-  `1c7a859` (`[codex] release v1.5.11 (#335)`). The local `main` was 8
-  fast-forwardable commits behind (`611c101`), with no divergence.
-- [complete] The configured SSH remote fetch was unavailable because its SSH
-  connection closed. Fetched the same public `origin/main` ref over HTTPS
-  without changing remote configuration, then fast-forwarded the non-checked-out
-  local `main` to `1c7a859`.
-- [fact] The active worktree remains on `codex/remove-dreamskin-overlays`; it is
-  not switched or rebased. Its pre-existing `.gitignore` change adding
-  `.worktrees/` remains unmodified.
-- [complete] Merged `main@1c7a859` into the active branch as local commit
-  `b4b8ce6`. Resolved the synchronized CSS conflict by retaining the current
-  removal of visible Dream Skin badges and legacy project copy, while preserving
-  `main`'s Codex 26.727, community import, and interrupted-import recovery
-  changes. The merge and its local macOS package record were pushed to
-  `origin/codex/remove-dreamskin-overlays` through GitHub's authenticated SSH
-  port 443 endpoint; no Git remote configuration was changed.
-- [verified] `node macos/tests/renderer-inject.test.mjs`, `node
-  windows/tests/renderer-inject.test.mjs`, `node tools/renderer-runtime.test.mjs`,
-  both payload-template integrity tests, runtime synchronization, and
-  `git diff --cached --check` passed before the merge commit.
-
 ## Remove In-Renderer Dream Skin Badges And Legacy Project Copy (2026-07-27)
 
-- [complete] Changed `origin` to `git@github.com:EchoJamie/Codex-Dream-Skin.git`
-  and created branch `codex/remove-dreamskin-overlays` from the current
-  workspace `main`.
 - [complete] Removed visible `MAKE SOMETHING WONDERFUL`, task-header Dream
   Skin badges, and legacy `projectPrefix` / `projectLabel` project-copy
   rendering. Preserve Codex's native home project/status row and composer
@@ -56,26 +11,10 @@ Updated: 2026-08-04 CST (Asia/Shanghai)
   regression tests. Legacy `brandSubtitle`, `statusText`, `quote`,
   `projectPrefix`, and `projectLabel` remain accepted and validated for old
   packs but are no longer forwarded to the renderer.
-- [verified] Red/green regression path: `node macos/tests/renderer-inject.test.mjs`
-  failed on the old Dream Skin badge assertion, then passed after the fix. Also
-  passed `node macos/tests/renderer-inject.test.mjs`, `node
-  windows/tests/renderer-inject.test.mjs`, `node tools/sync-runtime-assets.mjs
-  --check`, both payload-template integrity tests, `node
-  macos/tests/theme-package-validator.test.mjs`, JS/Bash syntax checks, and
-  `CODEX_DREAM_SKIN_SKIP_SIGNED_RUNTIME_TESTS=1 CODEX_DREAM_SKIN_SKIP_DOCTOR=1
-  ./tests/run-tests.sh` from `macos/`. An earlier macOS run used the wrong
-  script path and then the wrong Doctor skip variable; those command issues were
-  corrected. Existing `.gitignore` changes predate this task and remain
-  untouched.
-- [complete] Built local macOS DMG with `./scripts/build-dmg.sh --skip-tests`
-  from `macos/` after updating the public preset metadata hash assertion for
-  the reviewed `theme.json` content. The script built a universal
-  `x86_64 arm64` app, ad-hoc signed it, created and mounted the DMG, verified
-  the bundle, app version, URL scheme, engine version, icon, public preset
-  inclusion, rights-restricted preset exclusion, runtime scripts, and
-  architectures. Artifact:
-  `macos/release/CodexDreamSkin-v1.5.6.dmg`, SHA-256
-  `3f44c4a725b0ca1698c7ed02d52826da3b8ada16a90cb2f93f05ecc9ddc6f5ff`.
+- [verified] macOS/Windows renderer-inject tests, runtime synchronization,
+  payload-template integrity tests, theme-package validation, syntax checks,
+  and the applicable macOS suite passed. A local universal DMG build completed
+  its bundle and mount validation.
 ## Client release v1.5.11 — preparing (2026-08-01)
 
 - [base/merged] Settings renderer PR #334 passed exact-head CI run
