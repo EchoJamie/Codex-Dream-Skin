@@ -34,7 +34,9 @@ Updated: 2026-08-04 CST (Asia/Shanghai)
   `b4b8ce6`. Resolved the synchronized CSS conflict by retaining the current
   removal of visible Dream Skin badges and legacy project copy, while preserving
   `main`'s Codex 26.727, community import, and interrupted-import recovery
-  changes. The merge has not been pushed.
+  changes. The merge and its local macOS package record were pushed to
+  `origin/codex/remove-dreamskin-overlays` through GitHub's authenticated SSH
+  port 443 endpoint; no Git remote configuration was changed.
 - [verified] `node macos/tests/renderer-inject.test.mjs`, `node
   windows/tests/renderer-inject.test.mjs`, `node tools/renderer-runtime.test.mjs`,
   both payload-template integrity tests, runtime synchronization, and
