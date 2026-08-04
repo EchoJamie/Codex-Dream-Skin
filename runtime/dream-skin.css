@@ -754,6 +754,57 @@ html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GA
   text-underline-offset: 5px;
 }
 
+/* Home title safe-area layout. */
+@media (min-width: 901px) {
+  html[data-dream-skin="active"][data-dream-art-wide="true"]:is(
+    [data-dream-art-safe="left"],
+    [data-dream-art-safe-area="left"]
+  ) __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GAME_SOURCE__ {
+    width: min(520px, 62cqw) !important;
+    margin-left: clamp(20px, 3cqw, 40px) !important;
+    margin-right: auto !important;
+    text-align: left !important;
+  }
+
+  html[data-dream-skin="active"][data-dream-art-wide="true"]:is(
+    [data-dream-art-safe="right"],
+    [data-dream-art-safe-area="right"]
+  ) __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GAME_SOURCE__ {
+    width: min(520px, 62cqw) !important;
+    margin-left: auto !important;
+    margin-right: clamp(20px, 3cqw, 40px) !important;
+    text-align: right !important;
+  }
+}
+
+@media (min-width: 1121px) {
+  html[data-dream-skin="active"][data-dream-art-wide="true"]:is(
+    [data-dream-art-safe="left"],
+    [data-dream-art-safe-area="left"]
+  ) __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GAME_SOURCE__ {
+    width: min(620px, 46cqw) !important;
+    margin-left: clamp(32px, 4cqw, 72px) !important;
+  }
+
+  html[data-dream-skin="active"][data-dream-art-wide="true"]:is(
+    [data-dream-art-safe="right"],
+    [data-dream-art-safe-area="right"]
+  ) __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GAME_SOURCE__ {
+    width: min(620px, 46cqw) !important;
+    margin-right: clamp(32px, 4cqw, 72px) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-dream-skin="active"][data-dream-art-wide="true"]
+    __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GAME_SOURCE__ {
+    width: calc(100% - 32px) !important;
+    margin-inline: auto !important;
+    text-align: center !important;
+  }
+}
+/* End home title safe-area layout. */
+
 html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ > div:first-child > div:first-child > div:first-child > div:nth-child(2) {
   left: 14px !important;
   right: 14px !important;
