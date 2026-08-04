@@ -812,66 +812,9 @@ html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) > di
   margin-top: 13px !important;
 }
 
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions { overflow: visible !important; }
-
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button {
-  position: relative !important;
-  min-height: 118px !important;
-  padding: 14px 13px 12px !important;
-  align-items: stretch !important;
-  justify-content: flex-start !important;
-  text-align: center !important;
-  border: 1px solid rgb(var(--ds-muted-rgb) / .18) !important;
-  border-radius: 18px !important;
-  background: rgb(var(--ds-panel-rgb) / .90) !important;
-  color: var(--ds-text) !important;
-  font-weight: 600 !important;
-  line-height: 1.45 !important;
-  box-shadow: 0 8px 22px rgb(var(--ds-bg-rgb) / .18) !important;
-  backdrop-filter: blur(10px) saturate(105%) !important;
-  transform: translateY(0);
-  transition: transform .18s cubic-bezier(.22, 1, .36, 1),
-    box-shadow .18s cubic-bezier(.22, 1, .36, 1),
-    border-color .18s cubic-bezier(.22, 1, .36, 1) !important;
-}
-
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button [class~="text-token-text-primary"] {
-  color: var(--ds-text) !important;
-}
-
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button:hover {
-  transform: translateY(-2px) !important;
-  border-color: rgb(var(--ds-accent-rgb) / .42) !important;
-  box-shadow: 0 12px 28px rgb(var(--ds-bg-rgb) / .24) !important;
-}
-
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button > span:first-child > span:first-child {
-  width: 38px;
-  height: 38px;
-  /* Native spans carry justify-start; grid + place-items cannot override
-     justify-content, so the glyph parks at the circle's left edge. (#176) */
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 auto;
-  border: 1px solid rgb(var(--ds-accent-rgb) / .24);
-  border-radius: 50%;
-  color: var(--ds-accent) !important;
-  background: rgb(var(--ds-accent-rgb) / .12);
-  box-shadow: 0 0 0 6px rgb(var(--ds-accent-rgb) / .05);
-}
-
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button svg {
-  width: 21px !important;
-  height: 21px !important;
-  display: block !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-  color: var(--ds-accent) !important;
-}
-
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button > span:first-child { justify-content: center !important; }
-html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button > span:last-child { align-items: center !important; text-align: center !important; }
+/* Home suggestions are intentionally hidden. */
+html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions { display: none !important; }
+/* End hidden home suggestions. */
 
 html[data-dream-skin="active"] .composer-surface-chrome {
   overflow: visible !important;
@@ -1056,15 +999,6 @@ html[data-dream-skin="active"][data-dream-art-wide="true"] main:is(.main-surface
   content: none !important;
 }
 
-html[data-dream-skin="active"][data-dream-art-wide="true"] main:is(.main-surface, [data-app-shell-main-surface], [class*="_MainContentSurface_"]):has([role="main"])
-  [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button {
-  background: rgb(var(--ds-panel-rgb) / .56) !important;
-  box-shadow:
-    0 8px 22px rgb(var(--ds-bg-rgb) / .16),
-    inset 0 0 0 1px rgb(var(--ds-muted-rgb) / .20) !important;
-  backdrop-filter: blur(8px) saturate(104%) !important;
-}
-
 html[data-dream-skin="active"][data-dream-art-wide="true"] .composer-surface-chrome {
   background: var(--ds-immersive-composer-solid) !important;
   border: 0 !important;
@@ -1209,7 +1143,6 @@ html[data-dream-skin="active"] [data-ds-part="message"] { border-radius: 16px; }
   html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) [data-feature="game-source"] { font-size: 18px !important; }
   html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) [data-feature="game-source"]::before { margin-bottom: 7px; font-size: 10px; }
   html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) [data-feature="game-source"]::after { margin-top: 9px; font-size: 11px; }
-  html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button { min-height: 112px !important; font-size: 12px !important; }
 }
 
 @layer dreamskin-accessibility {
