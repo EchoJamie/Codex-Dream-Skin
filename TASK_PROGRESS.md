@@ -1,6 +1,44 @@
 # Task Progress
 
-Updated: 2026-07-27 21:20 CST (Asia/Shanghai)
+Updated: 2026-08-04 CST (Asia/Shanghai)
+
+## Local macOS Package Build (2026-08-04)
+
+- [complete] Built the current merged branch as
+  `macos/release/CodexDreamSkin-v1.5.11.dmg` (3.2 MiB). The package is local
+  only and has not been committed, pushed, tagged, or published.
+- [verified] Full macOS script tests passed; its documented native SwiftPM/XCTest
+  branch was skipped because this host uses Command Line Tools rather than a
+  full matching Xcode platform. A direct release preflight nevertheless built
+  the native menu-bar app as `x86_64 arm64`.
+- [verified] The packaging script mounted and checked the DMG. An independent
+  read-only remount verified strict codesign, version `1.5.11`, and both
+  architectures. SHA-256 matches the generated sidecar:
+  `33a891af1c001438b0a6c7e13c15ebccdee989a0a962955f831943fd81f4d13e`.
+- [gap] Windows `Setup.exe` was not built on this macOS host; it remains a
+  Windows CI or Windows-host validation step.
+
+## Local `main` Synchronization (2026-08-04)
+
+- [complete] Confirmed GitHub `origin/main` and `upstream/main` both resolve to
+  `1c7a859` (`[codex] release v1.5.11 (#335)`). The local `main` was 8
+  fast-forwardable commits behind (`611c101`), with no divergence.
+- [complete] The configured SSH remote fetch was unavailable because its SSH
+  connection closed. Fetched the same public `origin/main` ref over HTTPS
+  without changing remote configuration, then fast-forwarded the non-checked-out
+  local `main` to `1c7a859`.
+- [fact] The active worktree remains on `codex/remove-dreamskin-overlays`; it is
+  not switched or rebased. Its pre-existing `.gitignore` change adding
+  `.worktrees/` remains unmodified.
+- [complete] Merged `main@1c7a859` into the active branch as local commit
+  `b4b8ce6`. Resolved the synchronized CSS conflict by retaining the current
+  removal of visible Dream Skin badges and legacy project copy, while preserving
+  `main`'s Codex 26.727, community import, and interrupted-import recovery
+  changes. The merge has not been pushed.
+- [verified] `node macos/tests/renderer-inject.test.mjs`, `node
+  windows/tests/renderer-inject.test.mjs`, `node tools/renderer-runtime.test.mjs`,
+  both payload-template integrity tests, runtime synchronization, and
+  `git diff --cached --check` passed before the merge commit.
 
 ## Remove In-Renderer Dream Skin Badges And Legacy Project Copy (2026-07-27)
 
