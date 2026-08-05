@@ -942,18 +942,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   @objc private func openCodex() {
-    guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.openai.codex") else {
-      showError(title: "未找到 ChatGPT", message: "请先安装并至少启动一次官方 ChatGPT / Codex 桌面应用。")
-      return
-    }
-    let configuration = NSWorkspace.OpenConfiguration()
-    NSWorkspace.shared.openApplication(at: appURL, configuration: configuration) { _, error in
-      if let error {
-        DispatchQueue.main.async {
-          self.showError(title: "无法打开 ChatGPT", message: error.localizedDescription)
-        }
-      }
-    }
+    runInstalledScript(named: "apply-from-menubar-macos.sh", operation: "打开 ChatGPT")
   }
 
   @objc private func openDreamSkinWebsite() {

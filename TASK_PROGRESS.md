@@ -1,5 +1,72 @@
 # Task Progress
 
+## develop merge and local macOS DMG package (2026-08-05)
+
+- [scope] Merge `codex/fix-macos-reapply-open-chatgpt` into local `develop`
+  and build a local macOS DMG from the merged tree. User explicitly does not
+  require backing up the previous release artifact.
+- [merged] Local `develop` merge commit brings in the menu reapply/open-ChatGPT
+  semantics branch. The only manual conflict resolution was retaining both
+  sides of `TASK_PROGRESS.md`; code paths auto-merged.
+- [verified] `bash macos/tests/run-tests.sh` passes on the merged `develop`
+  tree. Native SwiftPM XCTest remains skipped by the repository wrapper because
+  this host lacks a full matching Xcode macOS platform.
+- [packaged] `./macos/scripts/build-dmg.sh --skip-tests` completed after the
+  full test run. It built a universal menu-bar app, verified the mounted DMG
+  contract, and wrote `macos/release/CodexDreamSkin-v1.5.11.dmg`.
+- [artifact] DMG SHA-256:
+  `4845e1f1aaf936d7dc498002d98435ca0fe9f62d2bcc866cc8051b1d9b4b39c4`.
+
+## macOS menu reapply/open ChatGPT restart fix (2026-08-05)
+
+- [scope] Branch `codex/fix-macos-reapply-open-chatgpt` was created from latest
+  `upstream/main` (`0a727a5`). Fix the macOS menu behavior where the first
+  "重新应用皮肤" click can restart ChatGPT even though the prompt says no restart,
+  and review its interaction with the separate "打开 ChatGPT" action.
+- [diagnosed] The menu title is derived from lightweight `session=active`
+  status, while `apply-from-menubar-macos.sh` always calls
+  `start-dream-skin-macos.sh --restart-existing`. If ChatGPT is running without
+  a verified CDP endpoint, `start-dream-skin-macos.sh` stops and relaunches it.
+- [implemented] `apply-from-menubar-macos.sh` now attempts
+  `hot_reapply_theme` before cold start. If ChatGPT is running without a
+  verified CDP endpoint, it asks for explicit "重启并应用" consent before passing
+  `--restart-existing`; without that consent it records cancellation and exits.
+- [adjusted] Per follow-up interaction requirement, successful hot reapply no
+  longer shows a confirmation dialog. The apply wrapper only prompts after hot
+  reload is unavailable: "打开并应用" when ChatGPT is closed, or "重启并应用" when
+  ChatGPT is already running without a verified Dream Skin CDP connection.
+- [corrected] The native menu keeps the original "打开 ChatGPT" operation title
+  and always shows that action. Its implementation now calls the Dream Skin
+  apply/start path instead of `NSWorkspace.openApplication`, so opening ChatGPT
+  also starts the skinned CDP session and applies the current theme.
+- [covered] Added static regressions to lock menu apply hot-reload ordering,
+  post-hot-reload confirmation placement, restart-consent gating, the unchanged
+  "打开 ChatGPT" title, and the Dream Skin-backed open action. The macOS test
+  Gatekeeper scan now ignores the same `.build-*` SwiftPM artifacts already
+  listed in `macos/menubar-app/.gitignore`.
+- [verified] `bash -n` for changed shell scripts and `git diff --check` pass.
+  `swift build --package-path macos/menubar-app --product
+  CodexDreamSkinMenuBar` passes. `CODEX_DREAM_SKIN_SKIP_DOCTOR=1 bash
+  macos/tests/run-tests.sh` passes with the documented Doctor skip.
+- [verified] `bash macos/scripts/doctor-macos.sh` passes on this host:
+  official `/Applications/ChatGPT.app` `26.730.61639` build `6234`, Team ID
+  `2DC432GLL2`, bundled Node `v24.14.0`, payload valid, `live=false`.
+- [verified] After explicit user authorization, `bash
+  macos/scripts/apply-from-menubar-macos.sh` opened/reconnected ChatGPT through
+  the Dream Skin path. `bash macos/scripts/status-dream-skin-macos.sh --deep
+  --json` then reported `codexRunning=true`, `cdpOk=true`, `operation=success`,
+  and theme `noir-mono` on port `9341`.
+- [verified] `bash macos/scripts/verify-dream-skin-macos.sh` passes against the
+  live ChatGPT session: theme `noir-mono`, version `1.5.11`, visible home L1
+  structure, sidebar/main visible, no document overflow, `pass=true`.
+- [verified] `bash macos/scripts/doctor-macos.sh --require-live` passes with
+  `live=true` on port `9341`.
+- [gap] Restore / re-apply smoke has not been run.
+- [gap] Direct `swift test --package-path macos/menubar-app` fails on this host
+  because the installed Swift toolchain cannot import `XCTest`; the repository
+  macOS test wrapper detects the missing full matching Xcode platform and skips
+  native XCTest accordingly.
+
 ## Remove In-Renderer Dream Skin Badges And Legacy Project Copy (2026-07-27)
 
 - [complete] Removed visible `MAKE SOMETHING WONDERFUL`, task-header Dream
@@ -15,6 +82,7 @@
   payload-template integrity tests, theme-package validation, syntax checks,
   and the applicable macOS suite passed. A local universal DMG build completed
   its bundle and mount validation.
+
 ## Client release v1.5.11 — preparing (2026-08-01)
 
 - [base/merged] Settings renderer PR #334 passed exact-head CI run
