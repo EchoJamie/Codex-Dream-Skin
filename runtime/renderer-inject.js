@@ -609,6 +609,8 @@
       const main = resolvedMainNode();
       for (const input of genericInputNodes()) {
         if (main && !main.contains?.(input)) continue;
+        const modernSurface = input.closest?.("[data-composer-surface-variant]");
+        if (modernSurface && (!main || main.contains?.(modernSurface))) return [modernSurface];
         const owner = input.closest?.(
           '[data-testid*="composer" i], [data-testid*="prompt" i], ' +
           '[class*="composer" i], [class*="prompt" i]',

@@ -1,5 +1,36 @@
 # Task Progress
 
+## Fix modern composer public-part mapping — in progress (2026-08-05)
+
+- [scope] Branch `codex/fix-composer-part-mapping` was created from local
+  `main` at `0a727a5`. This is separate from the personal
+  `codex/remove-home-suggestions` branch; do not carry the earlier width
+  experiment forward.
+- [diagnosed] ChatGPT/Codex Desktop `26.730.61639` on CDP port `9341` no longer
+  exposes `.composer-surface-chrome`. The generic fallback currently maps
+  `data-ds-part="composer"` to an internal `_ComposerLayoutFooter_` grid under
+  the text input, so theme Safe CSS paints the whole 76px internal footer area
+  instead of the intended public composer surface.
+- [implemented locally] Updated only the runtime fallback mapping so modern
+  `[data-composer-surface-variant]` ancestors win before generic
+  composer/prompt class owners. Synced the generated macOS and Windows
+  `renderer-inject.js` copies. Added a renderer runtime regression where an
+  internal `_ComposerLayoutFooter_`-like node is present but must not receive
+  the public `composer` part.
+- [verified locally] `node tools/renderer-runtime.test.mjs`,
+  `node tools/sync-runtime-assets.mjs --check`,
+  `node macos/tests/runtime-css-nested-has.test.mjs`, and `git diff --check`
+  pass.
+- [verified live] A temporary CDP `Runtime.evaluate` of the current branch
+  payload against the running app moved `data-ds-part="composer"` from
+  `_ComposerLayoutFooter_` (`76px`, grid rows `48px 28px`) to
+  `[data-composer-surface-variant]` / `_ComposerLayoutRoot_` (`98px`, flex).
+  The footer no longer has `data-ds-part` and its background is transparent.
+- [note] `node macos/scripts/injector.mjs --once --port 9341 ...` is currently
+  blocked by the existing renderer identity guard because this window lacks
+  enough sidebar/home/branded markers, despite the app:// page being CDP
+  reachable. This was not changed in this task.
+
 ## Client release v1.5.11 — preparing (2026-08-01)
 
 - [base/merged] Settings renderer PR #334 passed exact-head CI run

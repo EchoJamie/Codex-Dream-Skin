@@ -30,7 +30,7 @@ function classList(initial) {
 function makeFixture({
   nativeAppearance = "dark", settings = false, settingsPanel = false, adopted = true,
   generic = false, genericComposer = true, genericHome = false, genericSearch = false,
-  modernMessages = false,
+  modernComposer = false, modernMessages = false,
 } = {}) {
   const attrs = new Map();
   const rootStyle = styleDeclaration();
@@ -107,7 +107,25 @@ function makeFixture({
     partFixtures.shell = makeDomNode("generic-shell", body);
     partFixtures.sidebar = makeDomNode("generic-sidebar", partFixtures.shell, new Map(), [sidebarSelector]);
     partFixtures.main = makeDomNode("generic-main", partFixtures.shell, new Map(), [mainSelector]);
-    if (genericComposer) {
+    if (modernComposer) {
+      partFixtures.modernComposerRoot = makeDomNode(
+        "modern-composer-root", partFixtures.main, new Map([["data-codex-composer-root", "true"]]),
+      );
+      partFixtures.modernComposerSurface = makeDomNode(
+        "modern-composer-surface", partFixtures.modernComposerRoot,
+        new Map([["data-composer-surface-variant", "default"]]),
+        ["[data-composer-surface-variant]"],
+      );
+      partFixtures.modernComposerBody = makeDomNode(
+        "modern-composer-body", partFixtures.modernComposerSurface,
+      );
+      partFixtures.modernComposerFooter = makeDomNode(
+        "modern-composer-footer", partFixtures.modernComposerBody, new Map(), [composerSelector],
+      );
+      partFixtures.input = makeDomNode(
+        "modern-composer-input", partFixtures.modernComposerFooter, new Map(), [inputSelector],
+      );
+    } else if (genericComposer) {
       partFixtures.composer = makeDomNode(
         "generic-composer", partFixtures.main, new Map(), [composerSelector],
       );
@@ -448,6 +466,21 @@ export async function runRendererRuntimeTest(assetRoot) {
     "An aside inside the main content must not be exposed as the app sidebar.");
   assert.equal(generic.partFixtures.dialogInput.getAttribute("data-ds-part"), null,
     "Dialog inputs must not be mistaken for the app composer.");
+
+  const modernComposer = makeFixture({ nativeAppearance: "dark", generic: true, modernComposer: true });
+  vm.runInNewContext(modernComposer.payloadFor(), modernComposer.context);
+  assert.equal(
+    modernComposer.partFixtures.modernComposerSurface.getAttribute("data-ds-part"), "composer",
+    "Modern ChatGPT composer surfaces must receive the public composer part.",
+  );
+  assert.equal(
+    modernComposer.partFixtures.modernComposerFooter.getAttribute("data-ds-part"), null,
+    "Modern internal composer footer grids must not be exposed as the public composer.",
+  );
+  assert.equal(
+    modernComposer.partFixtures.input.getAttribute("data-ds-part"), null,
+    "Modern composer inputs must not receive the public composer part.",
+  );
 
   const genericSearch = makeFixture({
     nativeAppearance: "dark", generic: true, genericComposer: false, genericSearch: true,
