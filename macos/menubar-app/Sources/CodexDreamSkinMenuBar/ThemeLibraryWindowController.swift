@@ -3917,6 +3917,7 @@ final class ThemeLibraryWindowController: NSWindowController, NSWindowDelegate,
 
   weak var appearanceHost: ThemeAppearanceHost?
   var onSettingsAction: ((ClientSettingsWindowController.Action) -> Void)?
+  var onWindowClosed: (() -> Void)?
   var confirmSheetPresenter: ((NSAlert, @escaping (NSApplication.ModalResponse) -> Void) -> Void)? {
     didSet { appearanceView.confirmSheetPresenter = confirmSheetPresenter }
   }
@@ -5947,6 +5948,7 @@ final class ThemeLibraryWindowController: NSWindowController, NSWindowDelegate,
     endAppearanceSessionIfNeeded()
     activeView = .themes
     refreshSectionVisibility()
+    onWindowClosed?()
   }
 
   private func guardLeaveAppearance(then proceed: @escaping () -> Void) {

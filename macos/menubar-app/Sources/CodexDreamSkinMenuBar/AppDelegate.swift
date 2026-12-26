@@ -605,6 +605,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
   }
 
   @objc private func showThemeLibrary() {
+    NSApp.setActivationPolicy(.regular)
     if libraryWindow == nil {
       let controller = ThemeLibraryWindowController(themesRoot: themesURL) { [weak self] action in
         self?.handleLibraryAction(action)
@@ -613,12 +614,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
       controller.onSettingsAction = { [weak self] action in
         self?.handleClientSettingsAction(action)
       }
+      controller.onWindowClosed = { [weak self] in
+        DispatchQueue.main.async { self?.updateActivationPolicyForVisibleWindows() }
+      }
       libraryWindow = controller
     }
     updateThemeLibrary()
     libraryWindow?.showWindow(nil)
     libraryWindow?.window?.makeKeyAndOrderFront(nil)
     activateForUserInteraction()
+  }
+
+  private func updateActivationPolicyForVisibleWindows() {
+    let libraryVisible = libraryWindow?.window?.isVisible == true
+    let appearanceToolVisible = appearanceTool?.isOpen == true
+    let settingsVisible = settingsWindow?.window?.isVisible == true
+    NSApp.setActivationPolicy(libraryVisible || appearanceToolVisible || settingsVisible ? .regular : .accessory)
   }
 
   @objc private func focusLibrarySearch() {
@@ -1020,6 +1031,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
       editor.updateOfflineContext(initialOfflineReason,
                                   canOpenCodex: !snapshot.codexRunning)
       operationInFlight = true
+      NSApp.setActivationPolicy(.regular)
       editor.showToolWindow(.init(themeName: snapshot.themeName,
         connectionStatus: live ? .reconnecting : .offline, onReload: { [weak self] in
           guard let self else { throw CocoaError(.userCancelled) }
@@ -1037,6 +1049,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
           self.operationInFlight = false
           self.refreshStatus()
           self.rebuildMenu()
+          self.updateActivationPolicyForVisibleWindows()
         }))
       rebuildMenu()
       activateForUserInteraction()
