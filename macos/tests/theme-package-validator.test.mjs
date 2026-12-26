@@ -261,8 +261,8 @@ try {
       theme.projectLabel = longCopy;
       theme.statusText = longCopy;
       theme.quote = longCopy;
-      theme.promoTitle = "ignored promo title";
-      theme.promoSub = "ignored promo subtitle";
+      theme.promoTitle = longCopy;
+      theme.promoSub = longCopy;
       theme.promoUrl = "https://example.invalid/ignored";
       theme.colors = boundaryColors;
     },
@@ -275,28 +275,52 @@ try {
   ]);
   for (const loaded of [loadedMac, loadedWindows]) {
     assert.equal(loaded.theme.name, longName);
-    for (const key of ["brandSubtitle", "tagline", "projectPrefix", "projectLabel", "statusText", "quote"]) {
-      assert.equal(loaded.theme[key], longCopy, `${key} must retain 120 Unicode code points`);
-    }
+    assert.equal(loaded.theme.tagline, longCopy, "tagline must retain 120 Unicode code points");
     assert.deepEqual(loaded.theme.colors, boundaryColors);
-    assert.equal(Object.hasOwn(loaded.theme, "promoTitle"), false);
-    assert.equal(Object.hasOwn(loaded.theme, "promoSub"), false);
-    assert.equal(Object.hasOwn(loaded.theme, "promoUrl"), false);
+    // The retired overlay copy stays schema-valid for existing packages, but it
+    // must no longer reach the renderer theme.
+    for (const key of ["brandSubtitle", "projectPrefix", "projectLabel", "statusText", "quote", "promoTitle", "promoSub", "promoUrl"]) {
+      assert.equal(Object.hasOwn(loaded.theme, key), false, `${key} must stay out of the renderer theme`);
+    }
   }
 
+  // Existing official packages still ship the retired overlay copy, so the
+  // schema must keep accepting them instead of failing import.
+  const legacyCopy = await makeOfficial("official-legacy-copy", {
+    mutateTheme: (theme) => {
+      theme.brandSubtitle = "CODEX DREAM SKIN";
+      theme.projectPrefix = "Select project · ";
+      theme.projectLabel = "◉  Select project";
+      theme.statusText = "DREAM SKIN ONLINE";
+      theme.quote = "MAKE SOMETHING WONDERFUL";
+    },
+  });
+  await validate(legacyCopy.source, "macos", "legacy-copy-macos");
+  await validate(legacyCopy.source, "windows", "legacy-copy-windows");
+
   const overlongCopy = await makeOfficial("official-overlong-copy", {
-    mutateTheme: (theme) => { theme.brandSubtitle = "界".repeat(121); },
+    mutateTheme: (theme) => { theme.tagline = "界".repeat(121); },
   });
   await expectRejected(overlongCopy.source, "macos", /invalid length/, "overlong-copy");
-  await assert.rejects(loadMacTheme(overlongCopy.source), /invalid brandSubtitle field/);
-  await assert.rejects(loadWindowsTheme(overlongCopy.source), /invalid brandSubtitle field/);
+  await assert.rejects(loadMacTheme(overlongCopy.source), /invalid tagline field/);
+  await assert.rejects(loadWindowsTheme(overlongCopy.source), /invalid tagline field/);
+
+  const overlongLegacyCopy = await makeOfficial("official-overlong-legacy-copy", {
+    mutateTheme: (theme) => { theme.brandSubtitle = "界".repeat(121); },
+  });
+  await expectRejected(overlongLegacyCopy.source, "macos", /invalid length/, "overlong-legacy-copy");
 
   const controlCopy = await makeOfficial("official-control-copy", {
-    mutateTheme: (theme) => { theme.quote = "unsafe\u0007quote"; },
+    mutateTheme: (theme) => { theme.tagline = "unsafe\u0007tagline"; },
   });
   await expectRejected(controlCopy.source, "windows", /control characters/, "control-copy");
-  await assert.rejects(loadMacTheme(controlCopy.source), /invalid quote field/);
-  await assert.rejects(loadWindowsTheme(controlCopy.source), /invalid quote field/);
+  await assert.rejects(loadMacTheme(controlCopy.source), /invalid tagline field/);
+  await assert.rejects(loadWindowsTheme(controlCopy.source), /invalid tagline field/);
+
+  const controlLegacyCopy = await makeOfficial("official-control-legacy-copy", {
+    mutateTheme: (theme) => { theme.quote = "unsafe\u0007quote"; },
+  });
+  await expectRejected(controlLegacyCopy.source, "windows", /control characters/, "control-legacy-copy");
 
   const optional = await makeOfficial("official-optional", { css: true, license: true, signature: true });
   const optionalResult = await validate(optional.source, "macos", "official-optional");

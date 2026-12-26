@@ -117,7 +117,7 @@ const dollarConstructs = {
 
 test("payload substitution preserves $ constructs in theme display text", async () => {
   for (const [label, name] of Object.entries(dollarConstructs)) {
-    const { directory, theme } = await makeThemeDir({ name, statusText: name, quote: name });
+    const { directory, theme } = await makeThemeDir({ name, tagline: name });
     const loaded = await loadPayload(directory);
 
     assert.equal(
@@ -140,8 +140,7 @@ test("payload substitution preserves $ constructs in theme display text", async 
       name,
       `${label}: the renderer must observe the exact theme name`,
     );
-    assert.equal(captured.themeConfig.statusText, name, `${label}: statusText must be verbatim`);
-    assert.equal(captured.themeConfig.quote, name, `${label}: quote must be verbatim`);
+    assert.equal(captured.themeConfig.tagline, name, `${label}: tagline must be verbatim`);
     assert.equal(captured.themeConfig.id, theme.id, `${label}: theme id must be verbatim`);
     assert.equal(
       typeof captured.cssText === "string" && captured.cssText.length > 0,

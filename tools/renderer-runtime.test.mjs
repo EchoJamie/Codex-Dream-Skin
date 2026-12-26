@@ -503,9 +503,10 @@ export async function runRendererRuntimeTest(assetRoot) {
   // form would hide the thread and composer with the fade (#415).
   assert.match(css, /:is\(\.app-shell-main-content-top-fade, \[data-app-shell-main-content-top-fade\]:not\(:has\(\*\)\), \[class\*=\"_MainContentTopFade_\"\]\)/);
   assert.doesNotMatch(css, /:has\([^()]*:has\(/);
+  // Fixed brand/status/project overlay copy must never be injected as content.
   assert.doesNotMatch(
     css,
-    /content:\s*var\(--dream-skin-(?:brand-subtitle|status|quote)/,
+    /content:\s*var\(--dream-skin-(?:brand-subtitle|status|quote|project-prefix|project-label)/,
     "Core CSS must not inject fixed branding or status labels over native content.",
   );
   assert.match(
@@ -806,8 +807,14 @@ export async function runRendererRuntimeTest(assetRoot) {
   assert.equal(home.document.adoptedStyleSheets.length, 1);
   assert.equal(state.scope.baseState, "home");
   assert.equal(state.scope.level, "L1");
-  assert.equal(home.rootStyle.values.get("--dream-skin-brand-subtitle"), '"CODEX DREAM SKIN"');
-  assert.equal(home.rootStyle.values.get("--dream-skin-status"), '"DREAM SKIN ONLINE"');
+  assert.equal(home.rootStyle.values.get("--dream-skin-name"), '"Codex Dream Skin"');
+  for (const removed of [
+    "--dream-skin-brand-subtitle", "--dream-skin-status", "--dream-skin-quote",
+    "--dream-skin-project-prefix", "--dream-skin-project-label",
+  ]) {
+    assert.equal(home.rootStyle.values.has(removed), false,
+      `${removed} must no longer be injected onto the root element`);
+  }
   assert.equal(home.rootStyle.values.get("--ds-theme-surface-radius"), "12px");
   assert.equal(home.rootStyle.values.get("--ds-theme-surface-opacity"), "1");
   assert.equal(home.rootStyle.values.get("--ds-theme-surface-blur"), "0px");
@@ -1545,7 +1552,7 @@ html[data-dream-skin="active"] .builtin {
   }
 
   const explicit = makeFixture({ nativeAppearance: "light" });
-  const result = vm.runInNewContext(explicit.payloadFor({ appearance: "dark", quote: "TEST QUOTE" }), explicit.context);
+  const result = vm.runInNewContext(explicit.payloadFor({ appearance: "dark", tagline: "TEST TAGLINE" }), explicit.context);
   assert.equal(result.shell, "dark", "Explicit appearance must beat native appearance");
   assert.equal(explicit.attrs.get("data-dream-shell"), "dark");
   const oldState = explicit.window.__CODEX_DREAM_SKIN_STATE__;

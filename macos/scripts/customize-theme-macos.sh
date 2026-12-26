@@ -6,7 +6,6 @@ set -euo pipefail
 IMAGE=""
 THEME_NAME=""
 TAGLINE=""
-QUOTE=""
 ACCENT="#7cff46"
 SECONDARY="#36d7e8"
 HIGHLIGHT="#642a8c"
@@ -18,7 +17,6 @@ while [ "$#" -gt 0 ]; do
     --image) IMAGE="${2:-}"; shift 2 ;;
     --name) THEME_NAME="${2:-}"; shift 2 ;;
     --tagline) TAGLINE="${2:-}"; shift 2 ;;
-    --quote) QUOTE="${2:-}"; shift 2 ;;
     --accent) ACCENT="${2:-}"; shift 2 ;;
     --secondary) SECONDARY="${2:-}"; shift 2 ;;
     --highlight) HIGHLIGHT="${2:-}"; shift 2 ;;
@@ -81,8 +79,6 @@ APPLESCRIPT
       TAGLINE="Turn a favorite image into an interactive Codex workspace."
     fi
   fi
-  if [ -z "$QUOTE" ]; then QUOTE="MAKE SOMETHING WONDERFUL"; fi
-
   /bin/mkdir -p "$THEME_DIR"
   /bin/chmod 700 "$THEME_DIR"
   image_name="background-$(/bin/date '+%Y%m%d-%H%M%S')-$$.jpg"
@@ -100,7 +96,7 @@ APPLESCRIPT
 
   "$NODE" "$SCRIPT_DIR/write-theme.mjs" custom \
     --output-dir "$THEME_DIR" --image "$image_name" \
-    --name "$THEME_NAME" --tagline "$TAGLINE" --quote "$QUOTE" \
+    --name "$THEME_NAME" --tagline "$TAGLINE" \
     --accent "$ACCENT" --secondary "$SECONDARY" --highlight "$HIGHLIGHT"
   /usr/bin/find "$THEME_DIR" -maxdepth 1 -type f -name 'background-*' ! -name "$image_name" -delete
   trap - EXIT

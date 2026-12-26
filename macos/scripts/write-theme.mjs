@@ -124,12 +124,6 @@ const tagline = validateText(
   120,
   "把喜欢的画面变成可交互的 Codex 工作台。",
 );
-const quote = validateText(
-  valueFor("quote", "MAKE SOMETHING WONDERFUL"),
-  "quote",
-  120,
-  "MAKE SOMETHING WONDERFUL",
-);
 const appearance = validateChoice(valueFor("appearance", "auto"), "appearance", ["auto", "light", "dark"]);
 const safeArea = validateChoice(valueFor("safe-area", "auto"), "safe-area", ["auto", "left", "right", "center", "none"]);
 const taskMode = validateChoice(
@@ -153,12 +147,7 @@ const custom = {
   schemaVersion: 1,
   id: `custom-${Date.now()}`,
   name: name || "我的 Codex Dream Skin",
-  brandSubtitle: "CODEX DREAM SKIN",
   tagline: tagline || "把喜欢的画面变成可交互的 Codex 工作台。",
-  projectPrefix: "选择项目 · ",
-  projectLabel: "◉  选择项目",
-  statusText: "DREAM SKIN ONLINE",
-  quote: quote || "MAKE SOMETHING WONDERFUL",
   image,
   appearance,
   art: {

@@ -147,13 +147,8 @@ test("$ patterns in every user-visible theme string survive the build", async ()
   // No leading/trailing whitespace here: normalizeThemeText trims, which would
   // make the round-trip assertions compare against the wrong expectation.
   const fields = {
-    name: "name $`",
-    brandSubtitle: "brand $&",
-    tagline: "tagline $$",
-    projectPrefix: "prefix $'",
-    projectLabel: "label $1",
-    statusText: "status $<x>",
-    quote: "quote $` $& $$ $'",
+    name: "name $` $'",
+    tagline: "tagline $$ $& $<x> $1",
   };
   const loaded = await buildWith(fields);
   assertIntactPayload(loaded.payload, "all-fields");

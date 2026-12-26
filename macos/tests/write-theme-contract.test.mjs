@@ -33,26 +33,25 @@ test("custom theme writer matches the injector text and task-mode contract", asy
   try {
     await fs.copyFile(fixtureImage, path.join(output, "background.png"));
     const longTagline = "界".repeat(130);
-    const longQuote = "光".repeat(130);
+    const longName = "名".repeat(90);
     await run(process.execPath, [
       writer,
       "custom",
       "--output-dir", output,
       "--image", "background.png",
-      "--name", "Writer contract fixture",
+      "--name", longName,
       "--tagline", longTagline,
-      "--quote", longQuote,
       "--task-mode", "full",
     ]);
 
     const raw = JSON.parse(await fs.readFile(path.join(output, "theme.json"), "utf8"));
+    assert.equal(Array.from(raw.name).length, 80);
     assert.equal(Array.from(raw.tagline).length, 120);
-    assert.equal(Array.from(raw.quote).length, 120);
     assert.equal(raw.art.taskMode, "full");
 
     const loaded = await loadTheme(output);
+    assert.equal(loaded.theme.name, "名".repeat(80));
     assert.equal(loaded.theme.tagline, "界".repeat(120));
-    assert.equal(loaded.theme.quote, "光".repeat(120));
     assert.equal(loaded.theme.art.taskMode, "full");
   } finally {
     await fs.rm(output, { recursive: true, force: true });
