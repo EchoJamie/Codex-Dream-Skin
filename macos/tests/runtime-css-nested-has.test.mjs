@@ -40,20 +40,24 @@ const findNestedHas = (css) => {
 };
 
 for (const file of files) {
-  test(`Home suggestion text supports old and current native classes in ${file}`, () => {
+  test(`Home suggestion cards are hidden by one rule in ${file}`, () => {
     const css = readFileSync(join(root, file), "utf8");
     const home = file.startsWith("runtime/")
       ? "__DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_HOME_SUGGESTIONS__"
       : '[role="main"]:has([data-testid="home-icon"]) .group\\/home-suggestions';
-    const labels = ':is([class~="text-token-text-primary"], [class~="text-default"])';
-    const selector = `html[data-dream-skin="active"] ${home} button ${labels}`;
-    assert.ok(css.includes(`${selector} {\n  color: var(--ds-text) !important;\n}`),
-      "Both observed label classes must receive theme text color only inside Home suggestion buttons.");
-    const iconSelector = `html[data-dream-skin="active"] ${home} button svg`;
-    const iconRule = css.slice(css.indexOf(`${iconSelector} {`)).split("}")[0];
-    assert.ok(css.includes(`${iconSelector} {`));
-    assert.match(iconRule, /color:\s*var\(--ds-accent\)\s*!important;/,
-      "Suggestion icons must retain their distinct theme accent color.");
+    assert.ok(css.includes(`html[data-dream-skin="active"] ${home} { display: none !important; }`),
+      "Home suggestion cards must be hidden; readiness only accepts a Home route with zero visible cards.");
+    // Card, label, icon, hover and wide-art styling were removed together with
+    // the cards. Any surviving descendant rule would either restyle a hidden
+    // surface or resurface the cards, so the container selector stands alone.
+    assert.equal(css.split(home).length - 1, 1,
+      `Only the hide rule may target ${home} in ${file}.`);
+    for (const leftover of [" button", ":hover", " svg", "min-height: 118px", "border-radius: 18px"]) {
+      assert.ok(!css.includes(`${home}${leftover}`),
+        `Stale Home suggestion styling ${leftover.trim()} must not return in ${file}.`);
+    }
+    assert.ok(!css.includes(`${home} button :is([class~="text-token-text-primary"]`),
+      `Native label color overrides for hidden suggestion cards must not return in ${file}.`);
   });
 
   test(`base skin preserves native body fonts in ${file}`, () => {
