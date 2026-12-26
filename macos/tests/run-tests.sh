@@ -855,7 +855,7 @@ fi
 /bin/mkdir -p "$TMP/theme"
 /bin/cp "$ROOT/assets/portal-hero.png" "$TMP/theme/background.png"
 "$NODE" "$ROOT/scripts/write-theme.mjs" custom --output-dir "$TMP/theme" \
-  --image background.png --name '测试主题' --tagline '测试口号' --quote 'TEST' \
+  --image background.png --name '测试主题' --tagline '测试口号' \
   --accent '#11aa55' --secondary '#22bbcc' --highlight '#663399' >/dev/null
 PAYLOAD_JSON="$("$NODE" "$ROOT/scripts/injector.mjs" --check-payload --theme-dir "$TMP/theme")"
 "$NODE" -e '
@@ -906,7 +906,6 @@ assert_write_theme_rejected focus-x --focus-x -0.01
 assert_write_theme_rejected focus-y --focus-y 1.01
 assert_write_theme_rejected name-control --name $'unsafe\nname'
 assert_write_theme_rejected tagline-control --tagline $'unsafe\rtagline'
-assert_write_theme_rejected quote-control --quote $'unsafe\033quote'
 CONTROL_IMAGE=$'unsafe\nimage.jpg'
 /bin/cp "$TMP/explicit-theme/background.png" "$TMP/explicit-theme/$CONTROL_IMAGE"
 if "$NODE" "$ROOT/scripts/write-theme.mjs" custom --output-dir "$TMP/explicit-theme" \

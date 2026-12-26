@@ -2,12 +2,7 @@
   "schemaVersion": 1,
   "id": "preset-gothic-void-crusade",
   "name": "Gothic Void Crusade",
-  "brandSubtitle": "CODEX DREAM SKIN",
   "tagline": "A solemn cathedral-world horizon for focused work.",
-  "projectPrefix": "Select project · ",
-  "projectLabel": "◉  Select project",
-  "statusText": "VOID CRUSADE ONLINE",
-  "quote": "MAKE SOMETHING WONDERFUL",
   "image": "background.jpg",
   "appearance": "dark",
   "art": {

@@ -821,14 +821,6 @@ html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GA
   text-underline-offset: 5px;
 }
 
-html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_GAME_SOURCE__ button::before {
-  content: var(--dream-skin-project-prefix, "选择项目 · ");
-  font-size: .46em;
-  font-weight: 700;
-  vertical-align: middle;
-  opacity: .86;
-}
-
 html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ > div:first-child > div:first-child > div:first-child > div:nth-child(2) {
   left: 14px !important;
   right: 14px !important;
@@ -1417,23 +1409,9 @@ html[data-dream-skin="active"][data-dream-art-wide="true"] __DREAM_SELECTOR_SHEL
 
 html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ div:has(> .horizontal-scroll-fade-mask __DREAM_SELECTOR_PROJECT_SELECTOR__) {
   position: relative;
-  padding-top: 28px !important;
   border: 1px solid rgb(var(--ds-muted-rgb) / .16);
   border-bottom: 0;
   background: rgb(var(--ds-panel-rgb) / var(--ds-upload-panel-alpha, .92)) !important;
-}
-
-html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ div:has(> .horizontal-scroll-fade-mask __DREAM_SELECTOR_PROJECT_SELECTOR__)::before {
-  content: var(--dream-skin-project-label, "选择项目");
-  position: absolute;
-  left: 13px;
-  top: 6px;
-  z-index: 2;
-  color: var(--ds-muted);
-  font-size: 12px;
-  font-weight: 720;
-  letter-spacing: 0;
-  white-space: nowrap;
 }
 
 html[data-dream-skin="active"] __DREAM_SELECTOR_HOME_ROUTE__ __DREAM_SELECTOR_PROJECT_SELECTOR__ > button {

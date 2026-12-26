@@ -118,7 +118,6 @@ theme_args=(
   --image "$image_name"
   --name "$THEME_NAME"
   --tagline "Make something wonderful."
-  --quote "MAKE SOMETHING WONDERFUL"
   --appearance "$APPEARANCE"
   --safe-area "$SAFE_AREA"
   --task-mode "$TASK_MODE"
