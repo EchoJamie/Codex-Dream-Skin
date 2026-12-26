@@ -750,20 +750,55 @@ export async function runRendererRuntimeTest(assetRoot) {
       `Markdown table scroller must declare ${declaration};`,
     );
   }
-  assert.match(
+  assert.doesNotMatch(
     css,
     /\[data-response-annotation-conversation\]\[data-response-annotation-target\][\s\S]{0,900}backdrop-filter:\s*blur\(20px\)/,
-    "Streaming reasoning needs a readable single themed surface.",
+    "Streaming reasoning must stay native instead of a themed card.",
   );
-  assert.match(
+  assert.doesNotMatch(
     css,
-    /\[data-local-conversation-final-assistant\][\s\S]{0,160}\[data-response-annotation-conversation\]\[data-response-annotation-target\][\s\S]{0,260}background:\s*transparent\s*!important/,
-    "Final assistant messages must not retain a nested reasoning surface.",
+    /\[data-local-conversation-final-assistant="true"\]\[data-ds-part="message"\]\s*\{[^}]*backdrop-filter/,
+    "Final assistant messages must keep the native conversation surface.",
   );
-  assert.match(
+  assert.doesNotMatch(
     css,
     /\[data-local-conversation-item-target-ids\][\s\S]{0,900}backdrop-filter:\s*blur\(18px\)/,
-    "Expanded command details need a readable themed surface.",
+    "Expanded command details must keep the native conversation surface.",
+  );
+  assert.match(
+    css,
+    /\[style\*="--ds-upload-panel-alpha:"\] \{\s*--color-background-other-user-message: rgb\(var\(--ds-panel-rgb\) \/ var\(--ds-upload-panel-alpha\)\);\s*\}/,
+    "User message bubble token follows the theme panel alpha by default.",
+  );
+  assert.match(
+    css,
+    /\[data-dream-appearance~="message"\] \[data-ds-part="message"\] \{\s*--ds-user-surface-alpha: var\(--ds-message-alpha\);\s*--ds-upload-panel-alpha: var\(--ds-message-alpha\);\s*--color-background-other-user-message: rgb\(var\(--ds-panel-rgb\) \/ var\(--ds-message-alpha\)\);\s*\}/,
+    "The message transparency preference restores the original message surface variables.",
+  );
+  assert.match(
+    css,
+    /\[data-dream-appearance~="messageFocused"\] \[data-ds-part="message"\]:is\(:hover, :focus-within\) \{\s*--ds-user-surface-alpha: var\(--ds-message-focused-alpha\);\s*--ds-upload-panel-alpha: var\(--ds-message-focused-alpha\);\s*--color-background-other-user-message: rgb\(var\(--ds-panel-rgb\) \/ var\(--ds-message-focused-alpha\)\);\s*\}/,
+    "The focused message transparency preference restores the original focused surface variables.",
+  );
+  assert.match(
+    css,
+    /\[data-dream-appearance~="message"\]\)\s*\[data-ds-part="message"\]:not\(\[data-local-conversation-final-assistant="true"\]\)\s*\{\s*background:\s*rgb\(var\(--ds-panel-rgb\)\s*\/\s*var\(--ds-message-alpha\)\)\s*!important;/,
+    "The user message bubble keeps the restored translucent themed surface while final assistant messages are excluded.",
+  );
+  assert.match(
+    css,
+    /\[data-dream-appearance~="messageFocused"\]\)\s*\[data-ds-part="message"\]:not\(\[data-local-conversation-final-assistant="true"\]\):where\(:hover, :focus-within\)\s*\{\s*background:\s*rgb\(var\(--ds-panel-rgb\)\s*\/\s*var\(--ds-message-focused-alpha\)\)\s*!important;/,
+    "The focused user message bubble keeps the restored focused translucent surface.",
+  );
+  assert.equal(
+    (css.match(/background:\s*rgb\(var\(--ds-panel-rgb\)\s*\/\s*var\(--ds-message-alpha\)\)\s*!important/g) ?? []).length,
+    1,
+    "Message transparency paints only the user bubble, never conversation content nodes.",
+  );
+  assert.equal(
+    (css.match(/background:\s*rgb\(var\(--ds-panel-rgb\)\s*\/\s*var\(--ds-message-focused-alpha\)\)\s*!important/g) ?? []).length,
+    1,
+    "Focused message transparency paints only the user bubble, never conversation content nodes.",
   );
   assert.match(
     css,
